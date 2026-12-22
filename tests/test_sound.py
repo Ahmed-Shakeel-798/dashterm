@@ -44,7 +44,11 @@ async def test_panel_with_fake_reader():
         assert "40%" in text and "60%" in text
 
 
-async def test_panel_without_audio_shows_unavailable():
+async def test_panel_without_audio_shows_unavailable(monkeypatch):
+    def no_audio():
+        raise AudioUnavailable("no device")
+
+    monkeypatch.setattr("dashterm.widgets.sound.AudioReader", no_audio)
     app = DashtermApp()
     async with app.run_test():
         assert "unavailable" in str(app.query_one(SoundPanel).render())

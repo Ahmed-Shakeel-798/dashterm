@@ -56,7 +56,8 @@ def test_parse_start_apps_single_object_and_empty():
     assert parse_start_apps("") == []
 
 
-def test_list_start_apps_empty_off_windows():
+def test_list_start_apps_empty_off_windows(monkeypatch):
+    monkeypatch.setattr("dashterm.launcher.startmenu.sys.platform", "linux")
     assert list_start_apps() == []
 
 

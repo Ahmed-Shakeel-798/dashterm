@@ -41,5 +41,6 @@ def test_list_steam_games_reads_all_libraries(tmp_path: Path):
     assert [g.name for g in list_steam_games(root)] == ["Alpha", "Zeta"]
 
 
-def test_list_steam_games_without_steam():
+def test_list_steam_games_without_steam(monkeypatch):
+    monkeypatch.setattr("dashterm.launcher.steam.find_steam_root", lambda: None)
     assert list_steam_games() == []
