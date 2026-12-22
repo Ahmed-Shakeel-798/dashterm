@@ -4,7 +4,7 @@
     padding: 1;
 }
 
-Panel {
+ClockPanel, SystemPanel, NetworkPanel, SoundPanel {
     border: round $primary;
     padding: 1 2;
     height: 100%;
