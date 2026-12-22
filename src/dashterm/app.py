@@ -45,6 +45,8 @@ class DashtermApp(App):
         self.query_one("#launcher-input").focus()
 
     def on_mount(self) -> None:
+        if self.config.todo_start_hidden:
+            self.query_one(TodoSidebar).display = False
         for warning in self.config.warnings:
             self.notify(warning, title="Config", severity="warning", timeout=10)
 

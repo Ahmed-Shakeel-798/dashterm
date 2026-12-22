@@ -19,6 +19,7 @@ class Config:
     use_24h: bool = True
     system_refresh_seconds: float = 2.0
     public_ip_refresh_seconds: float = 300.0
+    todo_start_hidden: bool = False
     max_suggestions: int = 5
     aliases: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
@@ -52,6 +53,13 @@ def parse_config(data: dict) -> Config:
             cfg.use_24h = clock["use_24h"]
         else:
             w.append("clock.use_24h must be true or false; using true")
+
+    todo = data.get("todo", {})
+    if "start_hidden" in todo:
+        if isinstance(todo["start_hidden"], bool):
+            cfg.todo_start_hidden = todo["start_hidden"]
+        else:
+            w.append("todo.start_hidden must be true or false; using false")
 
     cfg.system_refresh_seconds = _number(
         data.get("system", {}), "refresh_seconds", cfg.system_refresh_seconds, float, 0.5, "system", w

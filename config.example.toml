@@ -10,6 +10,9 @@ refresh_seconds = 2          # CPU / RAM / disk update rate (minimum 0.5)
 [network]
 public_ip_refresh_seconds = 300   # minimum 10
 
+[todo]
+start_hidden = false         # true to start without the sidebar (Ctrl+B shows it)
+
 [launcher]
 max_suggestions = 5
 

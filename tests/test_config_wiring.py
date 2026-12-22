@@ -55,3 +55,24 @@ async def test_aliases_and_max_suggestions():
         # the alias wins over the indexed app with the same name
         assert launched[0].target == "alias-steam"
         assert launched[0].kind == "alias"
+
+
+async def test_sidebar_starts_hidden_when_configured(tmp_path):
+    from dashterm.todos import TodoStore
+    from dashterm.widgets.todo import TodoSidebar
+
+    app = DashtermApp(config=Config(todo_start_hidden=True), todos=TodoStore(tmp_path / "t.json"))
+    async with app.run_test(size=(100, 30)) as pilot:
+        assert app.query_one(TodoSidebar).display is False
+        assert app.focused.id == "launcher-input"
+        await pilot.press("ctrl+b")
+        assert app.query_one(TodoSidebar).display is True
+
+
+async def test_sidebar_visible_by_default(tmp_path):
+    from dashterm.todos import TodoStore
+    from dashterm.widgets.todo import TodoSidebar
+
+    app = DashtermApp(todos=TodoStore(tmp_path / "t.json"))
+    async with app.run_test():
+        assert app.query_one(TodoSidebar).display is True

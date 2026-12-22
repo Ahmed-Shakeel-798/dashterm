@@ -50,6 +50,13 @@ def test_bad_values_fall_back_with_warnings():
     assert len(cfg.warnings) == 6
 
 
+def test_todo_start_hidden(tmp_path):
+    assert Config().todo_start_hidden is False
+    assert load_config(write(tmp_path, "[todo]\nstart_hidden = true\n")).todo_start_hidden is True
+    bad = parse_config({"todo": {"start_hidden": "yes"}})
+    assert bad.todo_start_hidden is False and len(bad.warnings) == 1
+
+
 def test_invalid_toml_gives_defaults_and_warning(tmp_path):
     cfg = load_config(write(tmp_path, "this is [not toml"))
     assert cfg.use_24h is True
