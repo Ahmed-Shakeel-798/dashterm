@@ -156,3 +156,17 @@ async def test_save_problem_is_reported(tmp_path):
         await pilot.pause(0.1)
         assert any("Could not save" in n.message for n in app._notifications)
         assert [i.text for i in store.items] == ["a"]
+
+
+async def test_sidebar_hides_yesterdays_completed_tasks(tmp_path):
+    path = tmp_path / "todos.json"
+    store = TodoStore(path)
+    store.add("old done")
+    store.add("open")
+    store.toggle(0)
+    store.items[0].completed_at = "2000-01-01T10:00:00+00:00"  # long ago
+    store.save()
+    app = DashtermApp(todos=TodoStore(path))
+    async with app.run_test() as pilot:
+        await pilot.pause(0.1)
+        assert app.query_one("#todo-list", OptionList).option_count == 1

@@ -113,6 +113,7 @@ class TodoStore:
             self.items = []
             return
         self.items = items
+        self.archive_old()
         if migrated:
             self._persist(
                 *[("imported", i, {"done": i.done, "created_known": False}) for i in items if not i.created_known]
@@ -179,6 +180,29 @@ class TodoStore:
     def remove(self, index: int) -> None:
         item = self.items.pop(index)
         self._persist(("deleted", item, {"was_done": item.done}))
+
+    def archive_old(self) -> int:
+        """Drop tasks completed on an earlier day from the list.
+
+        They stay in the history log, which already holds their completion.
+        Returns how many were removed.
+        """
+        if not any(i.done for i in self.items):
+            return 0
+        today = self.clock().date()
+        keep = []
+        for item in self.items:
+            try:
+                finished = datetime.fromisoformat(item.completed_at).date() if item.done else None
+            except (TypeError, ValueError):
+                finished = None  # unreadable time: keep it rather than lose it
+            if finished is None or finished >= today:
+                keep.append(item)
+        removed = len(self.items) - len(keep)
+        if removed:
+            self.items = keep
+            self._persist()
+        return removed
 
     @property
     def done_count(self) -> int:

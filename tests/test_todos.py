@@ -118,3 +118,50 @@ def test_old_format_file_is_upgraded_and_flagged(tmp_path):
     assert saved["version"] == 2 and saved["items"][0]["id"] == old.id
     # A second load keeps the same ids (the upgrade happens only once).
     assert [i.id for i in TodoStore(path).items] == [old.id, fin.id]
+
+
+def test_tasks_completed_on_earlier_days_are_archived(tmp_path):
+    path = tmp_path / "todos.json"
+    day = {"now": datetime(2026, 12, 22, 9, 0, tzinfo=TZ)}
+    store = TodoStore(path, clock=lambda: day["now"])
+    store.add("done today")
+    store.add("done today too")
+    store.add("still open")
+    store.toggle(0)
+    store.toggle(1)
+    assert store.archive_old() == 0  # same day: nothing leaves
+    day["now"] = datetime(2026, 12, 23, 0, 5, tzinfo=TZ)  # just after midnight
+    assert store.archive_old() == 2
+    assert [i.text for i in store.items] == ["still open"]
+    assert [i.text for i in TodoStore(path, clock=lambda: day["now"]).items] == ["still open"]
+
+
+def test_open_tasks_from_earlier_days_are_kept(tmp_path):
+    day = {"now": datetime(2026, 12, 22, 9, 0, tzinfo=TZ)}
+    store = TodoStore(tmp_path / "todos.json", clock=lambda: day["now"])
+    store.add("never finished")
+    day["now"] = datetime(2027, 1, 5, 9, 0, tzinfo=TZ)
+    assert store.archive_old() == 0
+    assert [i.text for i in store.items] == ["never finished"]
+
+
+def test_archived_tasks_stay_in_history_and_load_archives(tmp_path):
+    from dashterm.history import HistoryLog, read_events
+
+    day = {"now": datetime(2026, 12, 22, 9, 0, tzinfo=TZ)}
+    log = HistoryLog(tmp_path / "history.jsonl")
+    store = TodoStore(tmp_path / "todos.json", clock=lambda: day["now"], history=log)
+    store.add("gym")
+    store.toggle(0)
+    day["now"] = datetime(2026, 12, 23, 8, 0, tzinfo=TZ)
+    reopened = TodoStore(tmp_path / "todos.json", clock=lambda: day["now"], history=log)
+    assert reopened.items == []  # archived at startup
+    assert [e["event"] for e in read_events(log.path)] == ["created", "completed"]
+
+
+def test_unreadable_completion_time_is_not_archived(tmp_path):
+    store = TodoStore(tmp_path / "todos.json")
+    store.add("odd")
+    store.toggle(0)
+    store.items[0].completed_at = "garbage"
+    assert store.archive_old() == 0 and len(store.items) == 1

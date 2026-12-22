@@ -23,6 +23,12 @@ class TodoSidebar(Vertical):
         if self.store.warning:
             self.app.notify(self.store.warning, title="To-do", severity="warning", timeout=10)
         self.refresh_list()
+        self.set_interval(60, self.roll_over)  # clear yesterday's tasks after midnight
+
+    def roll_over(self) -> None:
+        if self.store.archive_old():
+            self.report_errors()
+            self.refresh_list(self.options.highlighted)
 
     @property
     def options(self) -> OptionList:
