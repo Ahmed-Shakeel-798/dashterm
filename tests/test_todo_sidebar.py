@@ -96,3 +96,33 @@ async def test_existing_items_shown_at_start_and_corrupt_file_warns(tmp_path):
     async with app.run_test() as pilot:
         await pilot.pause(0.1)
         assert any("unreadable" in n.message for n in app._notifications)
+
+
+async def test_ctrl_b_hides_and_shows_sidebar(tmp_path):
+    app, _ = make_app(tmp_path)
+    async with app.run_test(size=(100, 30)) as pilot:
+        sidebar = app.query_one(TodoSidebar)
+        grid_width = app.query_one("#grid").region.width
+        await pilot.press("ctrl+b")
+        assert sidebar.display is False
+        assert app.query_one("#grid").region.width > grid_width  # panels reclaim the space
+        await pilot.press("ctrl+b")
+        assert sidebar.display is True
+
+
+async def test_hiding_sidebar_moves_focus_to_launcher(tmp_path):
+    app, _ = make_app(tmp_path)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t")
+        assert app.focused.id == "todo-input"
+        await pilot.press("ctrl+b")
+        assert app.focused.id == "launcher-input"
+
+
+async def test_ctrl_t_reveals_hidden_sidebar(tmp_path):
+    app, _ = make_app(tmp_path)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+b")
+        await pilot.press("ctrl+t")
+        assert app.query_one(TodoSidebar).display is True
+        assert app.focused.id == "todo-input"

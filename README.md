@@ -46,3 +46,4 @@ config file, so it survives restarts.
 | `d` or `Delete` | Delete the item |
 | `Esc` | Back to the input |
 | `Ctrl+L` | Jump back to the launcher |
+| `Ctrl+B` | Hide or show the sidebar (the panels use the space) |

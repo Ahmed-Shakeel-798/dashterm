@@ -22,6 +22,7 @@ class DashtermApp(App):
         ("ctrl+q", "quit", "Quit"),
         ("ctrl+t", "focus_todo", "To-do"),
         ("ctrl+l", "focus_launcher", "Launcher"),
+        ("ctrl+b", "toggle_sidebar", "Hide/show to-do"),
     ]
 
     def __init__(self, config: Config | None = None, todos: TodoStore | None = None, **kwargs) -> None:
@@ -30,7 +31,15 @@ class DashtermApp(App):
         self.todos = todos if todos is not None else TodoStore()
 
     def action_focus_todo(self) -> None:
+        sidebar = self.query_one(TodoSidebar)
+        sidebar.display = True
         self.query_one("#todo-input").focus()
+
+    def action_toggle_sidebar(self) -> None:
+        sidebar = self.query_one(TodoSidebar)
+        sidebar.display = not sidebar.display
+        if not sidebar.display and sidebar.has_focus_within:
+            self.query_one("#launcher-input").focus()
 
     def action_focus_launcher(self) -> None:
         self.query_one("#launcher-input").focus()
