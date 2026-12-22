@@ -1,0 +1,13 @@
+import pytest
+
+from dashterm.widgets import network
+
+
+_REAL_GET_PUBLIC_IP = network.get_public_ip
+
+
+@pytest.fixture(autouse=True)
+def no_real_network(monkeypatch):
+    """Keep app tests from calling the public IP service."""
+    monkeypatch.setattr(network, "get_public_ip", lambda *a, **k: "203.0.113.1")
+    monkeypatch.setattr(network, "real_get_public_ip", _REAL_GET_PUBLIC_IP, raising=False)

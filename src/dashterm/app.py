@@ -3,6 +3,7 @@ from textual.containers import Grid
 from textual.widgets import Footer, Header, Input, Static
 
 from dashterm.widgets.clock import ClockPanel
+from dashterm.widgets.network import NetworkPanel
 from dashterm.widgets.system import SystemPanel
 
 
@@ -26,7 +27,7 @@ class DashtermApp(App):
         with Grid(id="grid"):
             yield ClockPanel(id="clock")
             yield SystemPanel(id="system")
-            yield Panel("Network", id="network")
+            yield NetworkPanel(id="network")
             yield Panel("Sound", id="sound")
         yield Input(placeholder="Launch an app...", id="launcher")
         yield Footer()
