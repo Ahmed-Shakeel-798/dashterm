@@ -55,3 +55,66 @@ def test_wrong_shape_is_treated_as_corrupt(tmp_path):
 def test_default_path_is_next_to_config():
     assert default_todo_path().name == "todos.json"
     assert default_todo_path().parent.name == "dashterm"
+
+
+from datetime import datetime, timedelta, timezone
+
+TZ = timezone(timedelta(hours=5))
+
+
+def fixed_clock(*moments):
+    it = iter(moments)
+    return lambda: next(it)
+
+
+def test_add_and_complete_record_timestamps(tmp_path):
+    clock = fixed_clock(
+        datetime(2026, 12, 22, 9, 0, 0, tzinfo=TZ),
+        datetime(2026, 12, 22, 18, 30, 5, tzinfo=TZ),
+        datetime(2026, 12, 22, 19, 0, 0, tzinfo=TZ),
+    )
+    store = TodoStore(tmp_path / "todos.json", clock=clock)
+    item = store.add("gym")
+    assert item.created_at == "2026-12-22T09:00:00+05:00"
+    assert item.completed_at is None and item.created_known is True
+    assert len(item.id) == 8
+    store.toggle(0)
+    assert store.items[0].completed_at == "2026-12-22T18:30:05+05:00"
+    store.toggle(0)  # reopening clears the completion time
+    assert store.items[0].completed_at is None
+
+
+def test_ids_are_unique_and_survive_reload(tmp_path):
+    path = tmp_path / "todos.json"
+    store = TodoStore(path)
+    store.add("a")
+    store.add("b")
+    assert store.items[0].id != store.items[1].id
+    ids = [i.id for i in store.items]
+    assert [i.id for i in TodoStore(path).items] == ids
+
+
+def test_timestamps_survive_reload(tmp_path):
+    path = tmp_path / "todos.json"
+    store = TodoStore(path)
+    store.add("a")
+    store.toggle(0)
+    again = TodoStore(path).items[0]
+    assert again.created_at == store.items[0].created_at
+    assert again.completed_at == store.items[0].completed_at
+
+
+def test_old_format_file_is_upgraded_and_flagged(tmp_path):
+    path = tmp_path / "todos.json"
+    path.write_text(json.dumps({"items": [{"text": "old", "done": False}, {"text": "fin", "done": True}]}))
+    moment = datetime(2026, 12, 22, 10, 0, 0, tzinfo=TZ)
+    store = TodoStore(path, clock=lambda: moment)
+    old, fin = store.items
+    assert old.created_known is False and old.created_at == "2026-12-22T10:00:00+05:00"
+    assert old.completed_at is None
+    assert fin.completed_at == "2026-12-22T10:00:00+05:00"
+    assert old.id and fin.id and old.id != fin.id
+    saved = json.loads(path.read_text())
+    assert saved["version"] == 2 and saved["items"][0]["id"] == old.id
+    # A second load keeps the same ids (the upgrade happens only once).
+    assert [i.id for i in TodoStore(path).items] == [old.id, fin.id]
