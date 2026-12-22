@@ -76,3 +76,15 @@ async def test_sidebar_visible_by_default(tmp_path):
     app = DashtermApp(todos=TodoStore(tmp_path / "t.json"))
     async with app.run_test():
         assert app.query_one(TodoSidebar).display is True
+
+
+async def test_data_dir_setting_controls_where_files_go(tmp_path):
+    from pathlib import Path
+
+    target = tmp_path / "cloud" / "dash"
+    app = DashtermApp(config=Config(data_dir=target))
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "a", "enter")
+        await pilot.pause(0.1)
+    assert (target / "todos.json").exists()
+    assert (target / "history.jsonl").exists()

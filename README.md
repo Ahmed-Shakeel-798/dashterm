@@ -31,6 +31,17 @@ from Windows Terminal. To use it everywhere, put the file in a folder on your
 Pushing to `main` also builds the exe on GitHub (Actions tab, artifact
 `dashterm-windows`). Pushing a tag like `v0.1.0` attaches it to a release.
 
+## Data and history
+
+Your to-do list (`todos.json`) and a complete history (`history.jsonl`) are kept in
+`%APPDATA%\dashterm`. The history records every task being created, completed,
+reopened or deleted, with the exact time, one JSON object per line. Lines are only
+ever added, so deleting a task never erases its history. Tasks completed on an earlier
+day leave the sidebar but stay in the history.
+
+To keep these files somewhere else (for example a OneDrive folder for backup), set
+`data_dir` under `[storage]` in the config file.
+
 ## To-do list
 
 The sidebar on the right keeps a to-do list, saved to `todos.json` next to the

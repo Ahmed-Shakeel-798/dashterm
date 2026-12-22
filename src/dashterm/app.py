@@ -3,7 +3,7 @@ from textual.containers import Grid, Horizontal
 from textual.widgets import Footer, Header
 
 from dashterm.config import Config, load_config
-from dashterm.todos import TodoStore
+from dashterm.todos import TodoStore, open_store
 from dashterm.widgets.clock import ClockPanel
 from dashterm.widgets.launcher import LauncherBar
 from dashterm.widgets.network import NetworkPanel
@@ -28,7 +28,7 @@ class DashtermApp(App):
     def __init__(self, config: Config | None = None, todos: TodoStore | None = None, **kwargs) -> None:
         super().__init__(**kwargs)
         self.config = config if config is not None else load_config()
-        self.todos = todos if todos is not None else TodoStore()
+        self.todos = todos if todos is not None else open_store(self.config.data_dir)
 
     def action_focus_todo(self) -> None:
         sidebar = self.query_one(TodoSidebar)

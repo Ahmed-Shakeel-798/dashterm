@@ -36,8 +36,18 @@ class TodoItem:
     created_known: bool = True
 
 
+def default_data_dir() -> Path:
+    return config_path().parent
+
+
 def default_todo_path() -> Path:
-    return config_path().parent / "todos.json"
+    return default_data_dir() / "todos.json"
+
+
+def open_store(data_dir: Path | None = None) -> "TodoStore":
+    """The to-do list and its history log, both kept in one folder."""
+    folder = data_dir or default_data_dir()
+    return TodoStore(folder / "todos.json", history=HistoryLog(folder / "history.jsonl"))
 
 
 class TodoStore:

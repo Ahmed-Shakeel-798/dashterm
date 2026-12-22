@@ -10,6 +10,11 @@ refresh_seconds = 2          # CPU / RAM / disk update rate (minimum 0.5)
 [network]
 public_ip_refresh_seconds = 300   # minimum 10
 
+[storage]
+# Where todos.json and history.jsonl are kept. Point this at a OneDrive or
+# Dropbox folder to back them up. ~ and %VARIABLES% work.
+# data_dir = '%USERPROFILE%\OneDrive\dashterm'
+
 [todo]
 start_hidden = false         # true to start without the sidebar (Ctrl+B shows it)
 

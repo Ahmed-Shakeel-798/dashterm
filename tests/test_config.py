@@ -71,3 +71,17 @@ def test_config_path_uses_platform_dirs(monkeypatch):
     monkeypatch.setattr("dashterm.config.sys.platform", "linux")
     monkeypatch.setenv("XDG_CONFIG_HOME", "/tmp/xdg")
     assert str(config_path()).replace("\\", "/") == "/tmp/xdg/dashterm/config.toml"
+
+
+def test_storage_data_dir(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    assert Config().data_dir is None
+    monkeypatch.setenv("MYBASE", "/data")
+    cfg = parse_config({"storage": {"data_dir": "$MYBASE/dash"}})
+    assert cfg.data_dir == Path("/data/dash")
+    home = parse_config({"storage": {"data_dir": "~/dash"}})
+    assert home.data_dir == Path.home() / "dash"
+    for bad in (5, "  ", ["x"]):
+        cfg = parse_config({"storage": {"data_dir": bad}})
+        assert cfg.data_dir is None and len(cfg.warnings) == 1

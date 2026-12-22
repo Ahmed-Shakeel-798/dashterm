@@ -20,6 +20,7 @@ class Config:
     system_refresh_seconds: float = 2.0
     public_ip_refresh_seconds: float = 300.0
     todo_start_hidden: bool = False
+    data_dir: Path | None = None  # where todos.json and history.jsonl live
     max_suggestions: int = 5
     aliases: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
@@ -53,6 +54,14 @@ def parse_config(data: dict) -> Config:
             cfg.use_24h = clock["use_24h"]
         else:
             w.append("clock.use_24h must be true or false; using true")
+
+    storage = data.get("storage", {})
+    if "data_dir" in storage:
+        value = storage["data_dir"]
+        if isinstance(value, str) and value.strip():
+            cfg.data_dir = Path(os.path.expandvars(value.strip())).expanduser()
+        else:
+            w.append("storage.data_dir must be a folder path; using the default")
 
     todo = data.get("todo", {})
     if "start_hidden" in todo:
