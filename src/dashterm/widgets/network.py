@@ -5,8 +5,6 @@ from textual import work
 from textual.widgets import Static
 
 PUBLIC_IP_URL = "https://api.ipify.org"
-PUBLIC_IP_REFRESH_SECONDS = 300
-
 
 def get_local_ip() -> str | None:
     """Return the IP of the interface used for outbound traffic, or None."""
@@ -42,7 +40,7 @@ class NetworkPanel(Static):
         self.render_text(loading=True)
         self.refresh_local()
         self.refresh_public()
-        self.set_interval(PUBLIC_IP_REFRESH_SECONDS, self.refresh_public)
+        self.set_interval(self.app.config.public_ip_refresh_seconds, self.refresh_public)
         self.set_interval(30, self.refresh_local)
 
     def render_text(self, loading: bool = False) -> None:

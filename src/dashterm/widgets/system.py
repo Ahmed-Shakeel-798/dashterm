@@ -55,7 +55,7 @@ class SystemPanel(Static):
         self.border_title = "System"
         psutil.cpu_percent(interval=None)  # prime the counter
         self.refresh_stats()
-        self.set_interval(2, self.refresh_stats)
+        self.set_interval(self.app.config.system_refresh_seconds, self.refresh_stats)
 
     def refresh_stats(self) -> None:
         self.update(format_stats(read_stats()))

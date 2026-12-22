@@ -40,15 +40,17 @@ class LauncherBar(Vertical):
         self.app.call_from_thread(self.set_entries, entries)
 
     def set_entries(self, entries: list[AppEntry]) -> None:
-        self._entries = entries
+        aliases = [AppEntry(n, t, "alias") for n, t in self.app.config.aliases.items()]
+        alias_names = {a.name.lower() for a in aliases}
+        self._entries = aliases + [e for e in entries if e.name.lower() not in alias_names]
         self.update_suggestions(self.query_one(Input).value)
 
     def update_suggestions(self, query: str) -> None:
-        self._matches = search(query, self._entries)
+        self._matches = search(query, self._entries, self.app.config.max_suggestions)
         options = self.query_one("#suggestions", OptionList)
         options.clear_options()
         for entry in self._matches:
-            tag = "Steam" if entry.kind == "steam" else "App"
+            tag = {"steam": "Steam", "alias": "Alias"}.get(entry.kind, "App")
             options.add_option(f"{entry.name}  [dim]{tag}[/dim]")
         options.display = bool(self._matches)
         if self._matches:

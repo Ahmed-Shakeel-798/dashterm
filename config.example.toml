@@ -1,0 +1,19 @@
+# Copy to %APPDATA%\dashterm\config.toml (Windows)
+# or ~/.config/dashterm/config.toml (elsewhere). Every setting is optional.
+
+[clock]
+use_24h = true               # false for 12-hour time with AM/PM
+
+[system]
+refresh_seconds = 2          # CPU / RAM / disk update rate (minimum 0.5)
+
+[network]
+public_ip_refresh_seconds = 300   # minimum 10
+
+[launcher]
+max_suggestions = 5
+
+# Your own shortcuts: type the name, launch the target (a program, file, folder or URL).
+[launcher.aliases]
+# notes = 'C:\Users\me\Documents\notes.txt'
+# github = "https://github.com"

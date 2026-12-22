@@ -1,0 +1,57 @@
+from textual.widgets import Input, OptionList
+
+from dashterm.app import DashtermApp
+from dashterm.config import Config
+from dashterm.launcher.models import AppEntry
+from dashterm.widgets.launcher import LauncherBar
+from dashterm.widgets.system import SystemPanel
+
+
+async def test_app_loads_config_from_file(tmp_path, monkeypatch):
+    cfg_dir = tmp_path / "xdg" / "dashterm"
+    cfg_dir.mkdir(parents=True)
+    (cfg_dir / "config.toml").write_text("[clock]\nuse_24h = false\n")
+    monkeypatch.setattr("dashterm.config.sys.platform", "linux")
+    assert DashtermApp().config.use_24h is False
+
+
+async def test_warnings_are_shown_as_notifications():
+    app = DashtermApp(config=Config(warnings=["system.refresh_seconds must be >= 0.5"]))
+    async with app.run_test() as pilot:
+        await pilot.pause(0.1)
+        assert any("refresh_seconds" in n.message for n in app._notifications)
+
+
+async def test_system_interval_comes_from_config(monkeypatch):
+    seen = []
+    original = SystemPanel.set_interval
+
+    def spy(self, interval, *args, **kwargs):
+        seen.append(interval)
+        return original(self, interval, *args, **kwargs)
+
+    monkeypatch.setattr(SystemPanel, "set_interval", spy)
+    app = DashtermApp(config=Config(system_refresh_seconds=7))
+    async with app.run_test():
+        assert seen == [7]
+
+
+async def test_aliases_and_max_suggestions():
+    cfg = Config(max_suggestions=2, aliases={"notes": "C:\\notes.txt", "steam": "alias-steam"})
+    launched = []
+    entries = [AppEntry("Steam", "real-steam"), AppEntry("Stellar", "a"), AppEntry("Stencil", "b")]
+    app = DashtermApp(config=cfg)
+    bar = LauncherBar(loader=lambda: entries, launcher=launched.append, id="launcher")
+    app.compose = lambda: iter([bar])
+    async with app.run_test() as pilot:
+        await pilot.pause(0.2)
+        app.query_one(Input).focus()
+        for ch in "ste":
+            await pilot.press(ch)
+        await pilot.pause(0.1)
+        assert app.query_one("#suggestions", OptionList).option_count == 2
+        await pilot.press("enter")
+        await pilot.pause(0.1)
+        # the alias wins over the indexed app with the same name
+        assert launched[0].target == "alias-steam"
+        assert launched[0].kind == "alias"
