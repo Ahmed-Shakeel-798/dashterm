@@ -40,11 +40,19 @@ def gib(n: int) -> str:
     return f"{n / 1024**3:.1f}G"
 
 
-def format_stats(s: SystemStats) -> str:
+def bar_width(panel_width: int, reserved: int) -> int:
+    """Bar length that fits the panel next to its label and number."""
+    return max(5, min(30, panel_width - reserved))
+
+
+def format_stats(s: SystemStats, width: int = 40) -> str:
+    w = bar_width(width, 13)  # "CPU  " + " 100.0%"
     return (
-        f"CPU  {bar(s.cpu_percent)} {s.cpu_percent:5.1f}%\n"
-        f"RAM  {bar(s.ram_percent)} {s.ram_percent:5.1f}%  {gib(s.ram_used)}/{gib(s.ram_total)}\n"
-        f"Disk {bar(s.disk_percent)} {s.disk_percent:5.1f}%  {gib(s.disk_used)}/{gib(s.disk_total)}"
+        f"CPU  {bar(s.cpu_percent, w)} {s.cpu_percent:5.1f}%\n"
+        f"RAM  {bar(s.ram_percent, w)} {s.ram_percent:5.1f}%\n"
+        f"     [dim]{gib(s.ram_used)}/{gib(s.ram_total)}[/dim]\n"
+        f"Disk {bar(s.disk_percent, w)} {s.disk_percent:5.1f}%\n"
+        f"     [dim]{gib(s.disk_used)}/{gib(s.disk_total)}[/dim]"
     )
 
 
@@ -58,4 +66,12 @@ class SystemPanel(Static):
         self.set_interval(self.app.config.system_refresh_seconds, self.refresh_stats)
 
     def refresh_stats(self) -> None:
-        self.update(format_stats(read_stats()))
+        self.stats = read_stats()
+        self.show_stats()
+
+    def show_stats(self) -> None:
+        self.update(format_stats(self.stats, self.content_size.width or 40))
+
+    def on_resize(self) -> None:
+        if getattr(self, "stats", None) is not None:
+            self.show_stats()

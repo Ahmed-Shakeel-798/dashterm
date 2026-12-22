@@ -1,18 +1,19 @@
 from textual.widgets import Static
 
 from dashterm.audio import AudioReader, AudioStatus, AudioUnavailable
-from dashterm.widgets.system import bar
+from dashterm.widgets.system import bar, bar_width
 
 PEAK_DECAY = 0.08  # how much the displayed level falls per tick
 
 
-def format_sound(status: AudioStatus | None, level: float) -> str:
+def format_sound(status: AudioStatus | None, level: float, width: int = 40) -> str:
     if status is None:
         return "Audio unavailable"
-    mute = "  [red]MUTED[/red]" if status.muted else ""
+    w = bar_width(width, 13)  # "Level  " + " 100%"
+    mute = "\n       [red]MUTED[/red]" if status.muted else ""
     return (
-        f"Vol    {bar(status.volume * 100)} {status.volume * 100:3.0f}%{mute}\n"
-        f"Level  {bar(level * 100)} {level * 100:3.0f}%"
+        f"Vol    {bar(status.volume * 100, w)} {status.volume * 100:3.0f}%{mute}\n"
+        f"Level  {bar(level * 100, w)} {level * 100:3.0f}%"
     )
 
 
@@ -47,4 +48,4 @@ class SoundPanel(Static):
                 self._level = smooth(self._level, self._status.peak)
             except AudioUnavailable:
                 self._status = None
-        self.update(format_sound(self._status, self._level))
+        self.update(format_sound(self._status, self._level, self.content_size.width or 40))

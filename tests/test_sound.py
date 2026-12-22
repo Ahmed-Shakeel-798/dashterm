@@ -52,3 +52,12 @@ async def test_panel_without_audio_shows_unavailable(monkeypatch):
     app = DashtermApp()
     async with app.run_test():
         assert "unavailable" in str(app.query_one(SoundPanel).render())
+
+
+def test_sound_lines_fit_panel_width():
+    import re
+
+    status = AudioStatus(1.0, True, 1.0)
+    for width in (24, 30, 40):
+        for line in format_sound(status, 1.0, width).splitlines():
+            assert len(re.sub(r"\[/?red\]", "", line)) <= width
