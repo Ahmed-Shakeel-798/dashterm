@@ -1,0 +1,16 @@
+#grid {
+    grid-size: 2 2;
+    grid-gutter: 1;
+    padding: 1;
+}
+
+Panel {
+    border: round $primary;
+    padding: 1 2;
+    height: 100%;
+}
+
+#launcher {
+    dock: bottom;
+    margin-bottom: 1;
+}

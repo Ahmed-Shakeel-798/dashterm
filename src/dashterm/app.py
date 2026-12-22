@@ -1,0 +1,29 @@
+from textual.app import App, ComposeResult
+from textual.containers import Grid
+from textual.widgets import Footer, Header, Input, Static
+
+
+class Panel(Static):
+    """A bordered placeholder panel."""
+
+    def __init__(self, title: str, **kwargs) -> None:
+        super().__init__(f"{title}\n(coming soon)", **kwargs)
+        self.border_title = title
+
+
+class DashtermApp(App):
+    """The dashterm dashboard."""
+
+    TITLE = "dashterm"
+    CSS_PATH = "app.tcss"
+    BINDINGS = [("ctrl+q", "quit", "Quit")]
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with Grid(id="grid"):
+            yield Panel("Clock", id="clock")
+            yield Panel("System", id="system")
+            yield Panel("Network", id="network")
+            yield Panel("Sound", id="sound")
+        yield Input(placeholder="Launch an app...", id="launcher")
+        yield Footer()
