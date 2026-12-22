@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from dashterm.config import config_path
+from dashterm.history import HistoryLog
 
 
 def now_local() -> datetime:
@@ -42,11 +43,23 @@ def default_todo_path() -> Path:
 class TodoStore:
     """An ordered list of items that is saved after every change."""
 
-    def __init__(self, path: Path | None = None, clock: Callable[[], datetime] = now_local) -> None:
-        self.path = path or default_todo_path()
+    def __init__(
+        self,
+        path: Path | None = None,
+        clock: Callable[[], datetime] = now_local,
+        history: HistoryLog | None = None,
+    ) -> None:
+        if path is None:
+            path = default_todo_path()
+            if history is None:  # the normal app setup keeps the log beside the list
+                history = HistoryLog(path.with_name("history.jsonl"))
+        self.path = path
         self.clock = clock
+        self.history = history
         self.items: list[TodoItem] = []
         self.warning: str | None = None
+        # Set when the last change could not be written to disk; None when it worked.
+        self.last_error: str | None = None
         self.load()
 
     def load(self) -> None:
@@ -101,10 +114,11 @@ class TodoStore:
             return
         self.items = items
         if migrated:
-            try:
-                self.save()
-            except OSError as exc:
-                self.warning = f"Could not upgrade the to-do file: {exc}"
+            self._persist(
+                *[("imported", i, {"done": i.done, "created_known": False}) for i in items if not i.created_known]
+            )
+            if self.last_error:
+                self.warning = f"Could not upgrade the to-do file: {self.last_error}"
 
     def save(self) -> None:
         """Write atomically so a crash cannot leave a half-written file."""
@@ -127,24 +141,44 @@ class TodoStore:
         tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         os.replace(tmp, self.path)
 
+    def _persist(self, *events: tuple[str, "TodoItem", dict]) -> None:
+        """Save the list and log events. Failures go to last_error, not exceptions."""
+        errors = []
+        try:
+            self.save()
+        except OSError as exc:
+            errors.append(f"to-do list: {exc}")
+        if self.history is not None:
+            when = stamp(self.clock())
+            for name, item, extra in events:
+                try:
+                    self.history.append(when, name, item.id, item.text, **extra)
+                except OSError as exc:
+                    errors.append(f"history: {exc}")
+                    break
+        self.last_error = "; ".join(errors) or None
+
     def add(self, text: str) -> TodoItem | None:
         text = text.strip()
         if not text:
             return None
         item = TodoItem(text, created_at=stamp(self.clock()))
         self.items.append(item)
-        self.save()
+        self._persist(("created", item, {}))
         return item
 
     def toggle(self, index: int) -> None:
         item = self.items[index]
         item.done = not item.done
         item.completed_at = stamp(self.clock()) if item.done else None
-        self.save()
+        if item.done:
+            self._persist(("completed", item, {"created_at": item.created_at}))
+        else:
+            self._persist(("reopened", item, {}))
 
     def remove(self, index: int) -> None:
-        del self.items[index]
-        self.save()
+        item = self.items.pop(index)
+        self._persist(("deleted", item, {"was_done": item.done}))
 
     @property
     def done_count(self) -> int:

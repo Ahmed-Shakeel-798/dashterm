@@ -38,16 +38,14 @@ class TodoSidebar(Vertical):
         if total:
             options.highlighted = min(highlight if highlight is not None else 0, total - 1)
 
-    def save_failed(self, exc: OSError) -> None:
-        self.app.notify(f"Could not save to-do list: {exc}", severity="error")
+    def report_errors(self) -> None:
+        if self.store.last_error:
+            self.app.notify(f"Could not save: {self.store.last_error}", severity="error", timeout=10)
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
         event.stop()
-        try:
-            item = self.store.add(event.value)
-        except OSError as exc:
-            self.save_failed(exc)
-            return
+        item = self.store.add(event.value)
+        self.report_errors()
         if item is not None:
             event.input.value = ""
             self.refresh_list(highlight=len(self.store.items) - 1)
@@ -56,20 +54,16 @@ class TodoSidebar(Vertical):
         index = self.options.highlighted
         if index is None:
             return
-        try:
-            self.store.toggle(index)
-        except OSError as exc:
-            self.save_failed(exc)
+        self.store.toggle(index)
+        self.report_errors()
         self.refresh_list(highlight=index)
 
     def delete_highlighted(self) -> None:
         index = self.options.highlighted
         if index is None:
             return
-        try:
-            self.store.remove(index)
-        except OSError as exc:
-            self.save_failed(exc)
+        self.store.remove(index)
+        self.report_errors()
         self.refresh_list(highlight=index)
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:

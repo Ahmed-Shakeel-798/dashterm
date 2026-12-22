@@ -126,3 +126,33 @@ async def test_ctrl_t_reveals_hidden_sidebar(tmp_path):
         await pilot.press("ctrl+t")
         assert app.query_one(TodoSidebar).display is True
         assert app.focused.id == "todo-input"
+
+
+async def test_sidebar_actions_are_written_to_history(tmp_path):
+    from dashterm.history import HistoryLog, read_events
+
+    log = HistoryLog(tmp_path / "history.jsonl")
+    store = TodoStore(tmp_path / "todos.json", history=log)
+    app = DashtermApp(todos=store)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t")
+        for ch in "gym":
+            await pilot.press(ch)
+        await pilot.press("enter", "down", "space")
+        await pilot.pause(0.1)
+    assert [e["event"] for e in read_events(log.path)] == ["created", "completed"]
+
+
+async def test_save_problem_is_reported(tmp_path):
+    from dashterm.history import HistoryLog
+
+    blocker = tmp_path / "blocked"
+    blocker.write_text("x")
+    store = TodoStore(tmp_path / "todos.json", history=HistoryLog(blocker / "h.jsonl"))
+    app = DashtermApp(todos=store)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t")
+        await pilot.press("a", "enter")
+        await pilot.pause(0.1)
+        assert any("Could not save" in n.message for n in app._notifications)
+        assert [i.text for i in store.items] == ["a"]
