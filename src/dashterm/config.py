@@ -1,0 +1,92 @@
+"""User configuration, read from a TOML file.
+
+Windows: %APPDATA%\\dashterm\\config.toml
+Elsewhere: ~/.config/dashterm/config.toml
+
+A missing file means defaults. Bad values fall back to their defaults and are
+reported in `Config.warnings` instead of stopping the app.
+"""
+
+import os
+import sys
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class Config:
+    use_24h: bool = True
+    system_refresh_seconds: float = 2.0
+    public_ip_refresh_seconds: float = 300.0
+    max_suggestions: int = 5
+    aliases: dict[str, str] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
+
+
+def config_path() -> Path:
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return base / "dashterm" / "config.toml"
+
+
+def _number(section: dict, key: str, default, kind, minimum, where: str, warnings: list[str]):
+    if key not in section:
+        return default
+    value = section[key]
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < minimum:
+        warnings.append(f"{where}.{key} must be a number >= {minimum}; using {default}")
+        return default
+    return kind(value)
+
+
+def parse_config(data: dict) -> Config:
+    cfg = Config()
+    w = cfg.warnings
+
+    clock = data.get("clock", {})
+    if "use_24h" in clock:
+        if isinstance(clock["use_24h"], bool):
+            cfg.use_24h = clock["use_24h"]
+        else:
+            w.append("clock.use_24h must be true or false; using true")
+
+    cfg.system_refresh_seconds = _number(
+        data.get("system", {}), "refresh_seconds", cfg.system_refresh_seconds, float, 0.5, "system", w
+    )
+    cfg.public_ip_refresh_seconds = _number(
+        data.get("network", {}), "public_ip_refresh_seconds", cfg.public_ip_refresh_seconds,
+        float, 10, "network", w,
+    )
+
+    launcher = data.get("launcher", {})
+    cfg.max_suggestions = _number(
+        launcher, "max_suggestions", cfg.max_suggestions, int, 1, "launcher", w
+    )
+    aliases = launcher.get("aliases", {})
+    if not isinstance(aliases, dict):
+        w.append("launcher.aliases must be a table of name = \"target\"; ignoring")
+        aliases = {}
+    for name, target in aliases.items():
+        if isinstance(target, str) and target.strip() and name.strip():
+            cfg.aliases[name.strip()] = target.strip()
+        else:
+            w.append(f"launcher.aliases.{name} must be a non-empty string; skipped")
+    return cfg
+
+
+def load_config(path: Path | None = None) -> Config:
+    path = path or config_path()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return Config()
+    except OSError as exc:
+        return Config(warnings=[f"Could not read {path}: {exc}"])
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        return Config(warnings=[f"{path.name} is not valid TOML ({exc}); using defaults"])
+    return parse_config(data)
