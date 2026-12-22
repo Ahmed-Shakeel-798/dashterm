@@ -2,6 +2,8 @@ from textual.app import App, ComposeResult
 from textual.containers import Grid
 from textual.widgets import Footer, Header, Input, Static
 
+from dashterm.widgets.clock import ClockPanel
+
 
 class Panel(Static):
     """A bordered placeholder panel."""
@@ -21,7 +23,7 @@ class DashtermApp(App):
     def compose(self) -> ComposeResult:
         yield Header()
         with Grid(id="grid"):
-            yield Panel("Clock", id="clock")
+            yield ClockPanel(id="clock")
             yield Panel("System", id="system")
             yield Panel("Network", id="network")
             yield Panel("Sound", id="sound")
