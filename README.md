@@ -27,3 +27,6 @@ On Windows, from the repository root:
 This produces a single `dist\dashterm.exe` that needs no Python install. Run it
 from Windows Terminal. To use it everywhere, put the file in a folder on your
 `PATH` and run `dashterm`.
+
+Pushing to `main` also builds the exe on GitHub (Actions tab, artifact
+`dashterm-windows`). Pushing a tag like `v0.1.0` attaches it to a release.
