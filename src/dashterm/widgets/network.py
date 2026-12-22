@@ -53,7 +53,10 @@ class NetworkPanel(Static):
     @work(thread=True, exclusive=True)
     def refresh_public(self) -> None:
         ip = get_public_ip()
-        self.app.call_from_thread(self.set_public_ip, ip)
+        try:
+            self.app.call_from_thread(self.set_public_ip, ip)
+        except RuntimeError:
+            pass  # the app was closed during the lookup
 
     def set_public_ip(self, ip: str | None) -> None:
         self.public_ip = ip

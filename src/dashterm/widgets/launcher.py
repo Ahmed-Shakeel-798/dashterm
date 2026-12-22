@@ -37,9 +37,14 @@ class LauncherBar(Vertical):
     @work(thread=True)
     def load_index(self) -> None:
         entries = self._loader()
-        self.app.call_from_thread(self.set_entries, entries)
+        try:
+            self.app.call_from_thread(self.set_entries, entries)
+        except RuntimeError:
+            pass  # the app was closed while the index was loading
 
     def set_entries(self, entries: list[AppEntry]) -> None:
+        if not self.is_attached:
+            return  # closed before the index finished loading
         aliases = [AppEntry(n, t, "alias") for n, t in self.app.config.aliases.items()]
         alias_names = {a.name.lower() for a in aliases}
         self._entries = aliases + [e for e in entries if e.name.lower() not in alias_names]

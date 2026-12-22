@@ -70,3 +70,8 @@ async def test_enter_without_match_launches_nothing():
         await pilot.press("enter")
         await pilot.pause(0.1)
         assert launched == []
+
+
+def test_late_index_result_after_close_is_ignored():
+    bar = LauncherBar(loader=lambda: ENTRIES)  # never mounted, like an app that already quit
+    bar.set_entries(ENTRIES)  # must not raise
