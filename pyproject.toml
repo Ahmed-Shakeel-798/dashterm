@@ -8,7 +8,11 @@ version = "0.1.0"
 description = "A terminal dashboard for Windows"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["textual>=0.80", "psutil>=5.9"]
+dependencies = [
+    "textual>=0.80",
+    "psutil>=5.9",
+    "pycaw>=20240210; sys_platform == 'win32'",
+]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-asyncio"]
