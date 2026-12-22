@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = [
     "textual>=0.80",
     "psutil>=5.9",
+    "rapidfuzz>=3.0",
     "pycaw>=20240210; sys_platform == 'win32'",
 ]
 
