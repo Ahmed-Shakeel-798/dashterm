@@ -38,3 +38,15 @@ TodoSidebar {
 #todo-input {
     dock: bottom;
 }
+
+HistoryScreen {
+    align: center middle;
+}
+
+#history-box {
+    width: 80%;
+    height: 85%;
+    border: round $accent;
+    background: $surface;
+    padding: 1 2;
+}

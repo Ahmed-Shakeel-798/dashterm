@@ -5,6 +5,7 @@ from textual.widgets import Footer, Header
 from dashterm.config import Config, load_config
 from dashterm.todos import TodoStore, open_store
 from dashterm.widgets.clock import ClockPanel
+from dashterm.widgets.history_screen import HistoryScreen
 from dashterm.widgets.launcher import LauncherBar
 from dashterm.widgets.network import NetworkPanel
 from dashterm.widgets.sound import SoundPanel
@@ -23,6 +24,7 @@ class DashtermApp(App):
         ("ctrl+t", "focus_todo", "To-do"),
         ("ctrl+l", "focus_launcher", "Launcher"),
         ("ctrl+b", "toggle_sidebar", "Hide/show to-do"),
+        ("f2", "show_history", "History"),
     ]
 
     def __init__(self, config: Config | None = None, todos: TodoStore | None = None, **kwargs) -> None:
@@ -34,6 +36,10 @@ class DashtermApp(App):
         sidebar = self.query_one(TodoSidebar)
         sidebar.display = True
         self.query_one("#todo-input").focus()
+
+    def action_show_history(self) -> None:
+        history = self.todos.history
+        self.push_screen(HistoryScreen(history.path if history else None))
 
     def action_toggle_sidebar(self) -> None:
         sidebar = self.query_one(TodoSidebar)

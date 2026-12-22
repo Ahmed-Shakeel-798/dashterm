@@ -58,5 +58,6 @@ config file, so it survives restarts.
 | `Esc` | Back to the input |
 | `Ctrl+L` | Jump back to the launcher |
 | `Ctrl+B` | Hide or show the sidebar (the panels use the space) |
+| `F2` | Open the history, day by day (`Esc` closes it) |
 
 To start with the sidebar hidden, set `start_hidden = true` under `[todo]` in the config file.
