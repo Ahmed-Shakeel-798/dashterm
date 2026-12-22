@@ -58,3 +58,8 @@ def test_parse_start_apps_single_object_and_empty():
 
 def test_list_start_apps_empty_off_windows():
     assert list_start_apps() == []
+
+
+def test_loosely_similar_names_are_not_suggested():
+    entries = [AppEntry("Docker Desktop", "x"), AppEntry("Dota 2", "y")]
+    assert [e.name for e in search("dock", entries)] == ["Docker Desktop"]

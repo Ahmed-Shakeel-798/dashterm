@@ -10,7 +10,14 @@ Panel {
     height: 100%;
 }
 
-#launcher {
+LauncherBar {
     dock: bottom;
+    height: auto;
     margin-bottom: 1;
+}
+
+#suggestions {
+    height: auto;
+    max-height: 7;
+    border: round $accent;
 }

@@ -2,7 +2,7 @@ from rapidfuzz import fuzz
 
 from dashterm.launcher.models import AppEntry
 
-MIN_SCORE = 60
+MIN_SCORE = 70
 
 
 def score(query: str, name: str) -> float:
