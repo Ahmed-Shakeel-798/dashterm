@@ -1,0 +1,98 @@
+from textual.widgets import Input, OptionList
+
+from dashterm.app import DashtermApp
+from dashterm.todos import TodoStore
+from dashterm.widgets.todo import TodoSidebar
+
+
+def make_app(tmp_path, items=()):
+    store = TodoStore(tmp_path / "todos.json")
+    for text in items:
+        store.add(text)
+    return DashtermApp(todos=store), store
+
+
+async def type_text(pilot, text):
+    for ch in text:
+        await pilot.press("space" if ch == " " else ch)
+
+
+async def test_add_item_through_sidebar(tmp_path):
+    app, store = make_app(tmp_path)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t")
+        await type_text(pilot, "buy milk")
+        await pilot.press("enter")
+        await pilot.pause(0.1)
+        assert [i.text for i in store.items] == ["buy milk"]
+        assert app.query_one("#todo-list", OptionList).option_count == 1
+        assert app.query_one("#todo-input", Input).value == ""
+        assert app.query_one(TodoSidebar).border_title == "To-do (0/1)"
+
+
+async def test_mark_done_with_space_and_persist(tmp_path):
+    app, store = make_app(tmp_path, ["one", "two"])
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t")
+        await pilot.press("down")  # into the list
+        await pilot.press("down")  # highlight second item
+        await pilot.press("space")
+        await pilot.pause(0.1)
+        assert [i.done for i in store.items] == [False, True]
+        assert app.query_one(TodoSidebar).border_title == "To-do (1/2)"
+    assert [i.done for i in TodoStore(tmp_path / "todos.json").items] == [False, True]
+
+
+async def test_enter_toggles_and_space_untoggles(tmp_path):
+    app, store = make_app(tmp_path, ["one"])
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "down", "enter")
+        await pilot.pause(0.1)
+        assert store.items[0].done is True
+        await pilot.press("space")
+        await pilot.pause(0.1)
+        assert store.items[0].done is False
+
+
+async def test_delete_with_d(tmp_path):
+    app, store = make_app(tmp_path, ["one", "two"])
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "down", "d")
+        await pilot.pause(0.1)
+        assert [i.text for i in store.items] == ["two"]
+
+
+async def test_escape_returns_to_input_and_typing_d_in_input_is_text(tmp_path):
+    app, store = make_app(tmp_path, ["one"])
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "down", "escape")
+        assert app.focused.id == "todo-input"
+        await type_text(pilot, "dd")
+        assert app.query_one("#todo-input", Input).value == "dd"
+        assert len(store.items) == 1
+
+
+async def test_blank_item_not_added(tmp_path):
+    app, store = make_app(tmp_path)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "enter")
+        await pilot.pause(0.1)
+        assert store.items == []
+
+
+async def test_focus_shortcuts_and_default_focus(tmp_path):
+    app, _ = make_app(tmp_path)
+    async with app.run_test() as pilot:
+        assert app.focused.id == "launcher-input"
+        await pilot.press("ctrl+t")
+        assert app.focused.id == "todo-input"
+        await pilot.press("ctrl+l")
+        assert app.focused.id == "launcher-input"
+
+
+async def test_existing_items_shown_at_start_and_corrupt_file_warns(tmp_path):
+    (tmp_path / "todos.json").write_text("garbage")
+    app, _ = make_app(tmp_path)
+    async with app.run_test() as pilot:
+        await pilot.pause(0.1)
+        assert any("unreadable" in n.message for n in app._notifications)

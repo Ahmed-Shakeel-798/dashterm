@@ -1,13 +1,15 @@
 from textual.app import App, ComposeResult
-from textual.containers import Grid
+from textual.containers import Grid, Horizontal
 from textual.widgets import Footer, Header
 
 from dashterm.config import Config, load_config
+from dashterm.todos import TodoStore
 from dashterm.widgets.clock import ClockPanel
 from dashterm.widgets.launcher import LauncherBar
 from dashterm.widgets.network import NetworkPanel
 from dashterm.widgets.sound import SoundPanel
 from dashterm.widgets.system import SystemPanel
+from dashterm.widgets.todo import TodoSidebar
 
 
 class DashtermApp(App):
@@ -15,11 +17,23 @@ class DashtermApp(App):
 
     TITLE = "dashterm"
     CSS_PATH = "app.tcss"
-    BINDINGS = [("ctrl+q", "quit", "Quit")]
+    AUTO_FOCUS = "#launcher-input"
+    BINDINGS = [
+        ("ctrl+q", "quit", "Quit"),
+        ("ctrl+t", "focus_todo", "To-do"),
+        ("ctrl+l", "focus_launcher", "Launcher"),
+    ]
 
-    def __init__(self, config: Config | None = None, **kwargs) -> None:
+    def __init__(self, config: Config | None = None, todos: TodoStore | None = None, **kwargs) -> None:
         super().__init__(**kwargs)
         self.config = config if config is not None else load_config()
+        self.todos = todos if todos is not None else TodoStore()
+
+    def action_focus_todo(self) -> None:
+        self.query_one("#todo-input").focus()
+
+    def action_focus_launcher(self) -> None:
+        self.query_one("#launcher-input").focus()
 
     def on_mount(self) -> None:
         for warning in self.config.warnings:
@@ -27,10 +41,12 @@ class DashtermApp(App):
 
     def compose(self) -> ComposeResult:
         yield Header()
-        with Grid(id="grid"):
-            yield ClockPanel(id="clock")
-            yield SystemPanel(id="system")
-            yield NetworkPanel(id="network")
-            yield SoundPanel(id="sound")
+        with Horizontal(id="body"):
+            with Grid(id="grid"):
+                yield ClockPanel(id="clock")
+                yield SystemPanel(id="system")
+                yield NetworkPanel(id="network")
+                yield SoundPanel(id="sound")
+            yield TodoSidebar(id="todo")
         yield LauncherBar(id="launcher")
         yield Footer()

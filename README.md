@@ -30,3 +30,19 @@ from Windows Terminal. To use it everywhere, put the file in a folder on your
 
 Pushing to `main` also builds the exe on GitHub (Actions tab, artifact
 `dashterm-windows`). Pushing a tag like `v0.1.0` attaches it to a release.
+
+## To-do list
+
+The sidebar on the right keeps a to-do list, saved to `todos.json` next to the
+config file, so it survives restarts.
+
+| Key | Action |
+|---|---|
+| `Ctrl+T` | Jump to the to-do input |
+| `Enter` | Add the typed item |
+| `Down` | Move from the input into the list |
+| `Up` / `Down` | Move through items |
+| `Space` or `Enter` | Mark done / not done |
+| `d` or `Delete` | Delete the item |
+| `Esc` | Back to the input |
+| `Ctrl+L` | Jump back to the launcher |
