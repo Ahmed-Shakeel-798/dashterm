@@ -170,3 +170,34 @@ async def test_sidebar_hides_yesterdays_completed_tasks(tmp_path):
     async with app.run_test() as pilot:
         await pilot.pause(0.1)
         assert app.query_one("#todo-list", OptionList).option_count == 1
+
+
+async def test_list_keys_are_listed_in_footer_only_when_list_has_focus(tmp_path):
+    app, _ = make_app(tmp_path, ["one"])
+    async with app.run_test() as pilot:
+        def shown():
+            return {key for key, _ in app.screen.active_bindings.items()}
+
+        assert "d" not in shown()  # launcher has focus
+        await pilot.press("ctrl+t", "down")
+        await pilot.pause(0.05)
+        assert {"space", "d", "escape"} <= shown()
+        descriptions = {b.binding.description for b in app.screen.active_bindings.values()}
+        assert "Delete" in descriptions and "Done / not done" in descriptions
+
+
+async def test_backspace_also_deletes_from_list(tmp_path):
+    app, store = make_app(tmp_path, ["one", "two"])
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "down", "backspace")
+        await pilot.pause(0.1)
+        assert [i.text for i in store.items] == ["two"]
+
+
+async def test_keys_do_nothing_to_the_list_while_typing(tmp_path):
+    app, store = make_app(tmp_path, ["one"])
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "d", "backspace")
+        await pilot.pause(0.1)
+        assert [i.text for i in store.items] == ["one"]
+        assert app.query_one("#todo-input", Input).value == ""  # d typed, then erased

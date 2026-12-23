@@ -54,7 +54,7 @@ config file, so it survives restarts.
 | `Down` | Move from the input into the list |
 | `Up` / `Down` | Move through items |
 | `Space` or `Enter` | Mark done / not done |
-| `d` or `Delete` | Delete the item |
+| `d`, `Delete` or `Backspace` | Delete the item |
 | `Esc` | Back to the input |
 | `Ctrl+L` | Jump back to the launcher |
 | `Ctrl+B` | Hide or show the sidebar (the panels use the space) |

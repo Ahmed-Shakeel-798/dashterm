@@ -1,6 +1,7 @@
 from rich.text import Text
 from textual import events
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Vertical
 from textual.widgets import Input, OptionList
 
@@ -11,12 +12,31 @@ def render_item(text: str, done: bool) -> Text:
     return Text(f"☐ {text}")
 
 
+class TodoList(OptionList):
+    """The list itself. Its keys show in the footer while it has focus."""
+
+    BINDINGS = [
+        Binding("space", "toggle_done", "Done / not done"),
+        Binding("d,delete,backspace", "delete_item", "Delete"),
+        Binding("escape", "back_to_input", "Add new"),
+    ]
+
+    def action_toggle_done(self) -> None:
+        self.query_ancestor(TodoSidebar).toggle_highlighted()
+
+    def action_delete_item(self) -> None:
+        self.query_ancestor(TodoSidebar).delete_highlighted()
+
+    def action_back_to_input(self) -> None:
+        self.query_ancestor(TodoSidebar).query_one("#todo-input", Input).focus()
+
+
 class TodoSidebar(Vertical):
     """To-do list. Add with the input, toggle done with Space/Enter, delete with d."""
 
     def compose(self) -> ComposeResult:
-        yield OptionList(id="todo-list")
-        yield Input(placeholder="Add a to-do, Enter to save", id="todo-input")
+        yield TodoList(id="todo-list")
+        yield Input(placeholder="New to-do, Enter to add", id="todo-input")
 
     def on_mount(self) -> None:
         self.store = self.app.todos
@@ -32,7 +52,7 @@ class TodoSidebar(Vertical):
 
     @property
     def options(self) -> OptionList:
-        return self.query_one("#todo-list", OptionList)
+        return self.query_one("#todo-list", TodoList)
 
     def refresh_list(self, highlight: int | None = None) -> None:
         options = self.options
@@ -77,19 +97,8 @@ class TodoSidebar(Vertical):
         self.toggle_highlighted()
 
     def on_key(self, event: events.Key) -> None:
-        in_input = isinstance(self.app.focused, Input)
-        if in_input:
-            if event.key == "down" and self.store.items:
-                self.options.focus()
-            else:
-                return
-        elif event.key == "space":
-            self.toggle_highlighted()
-        elif event.key in ("d", "delete"):
-            self.delete_highlighted()
-        elif event.key in ("escape", "a", "i"):
-            self.query_one("#todo-input", Input).focus()
-        else:
-            return
-        event.stop()
-        event.prevent_default()
+        # From the input, Down moves into the list (when there is something to pick).
+        if event.key == "down" and isinstance(self.app.focused, Input) and self.store.items:
+            self.options.focus()
+            event.stop()
+            event.prevent_default()

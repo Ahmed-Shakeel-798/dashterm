@@ -50,3 +50,15 @@ HistoryScreen {
     background: $surface;
     padding: 1 2;
 }
+
+/* Only show the highlighted row when the list has focus, so it is clear
+   whether keys like d and Space will act on it. */
+#todo-list > .option-list--option-highlighted {
+    background: transparent;
+    color: $foreground;
+}
+
+#todo-list:focus > .option-list--option-highlighted {
+    background: $primary 50%;
+    color: $text;
+}
