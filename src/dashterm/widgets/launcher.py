@@ -1,6 +1,7 @@
 from textual import events, work
 from textual.app import ComposeResult
 from textual.containers import Vertical
+from textual.css.query import NoMatches
 from textual.widgets import Input, OptionList
 
 from dashterm.launcher.launch import launch
@@ -48,7 +49,10 @@ class LauncherBar(Vertical):
         aliases = [AppEntry(n, t, "alias") for n, t in self.app.config.aliases.items()]
         alias_names = {a.name.lower() for a in aliases}
         self._entries = aliases + [e for e in entries if e.name.lower() not in alias_names]
-        self.update_suggestions(self.query_one(Input).value)
+        try:
+            self.update_suggestions(self.query_one(Input).value)
+        except NoMatches:
+            pass  # the app is shutting down and the widgets are already gone
 
     def update_suggestions(self, query: str) -> None:
         self._matches = search(query, self._entries, self.app.config.max_suggestions)

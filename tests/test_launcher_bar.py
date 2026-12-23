@@ -75,3 +75,12 @@ async def test_enter_without_match_launches_nothing():
 def test_late_index_result_after_close_is_ignored():
     bar = LauncherBar(loader=lambda: ENTRIES)  # never mounted, like an app that already quit
     bar.set_entries(ENTRIES)  # must not raise
+
+
+async def test_late_index_result_while_widgets_are_removed_is_ignored():
+    app = make_app([])
+    async with app.run_test() as pilot:
+        await pilot.pause(0.2)
+        bar = app.query_one(LauncherBar)
+        await bar.query_one("#suggestions").remove()  # as during shutdown
+        bar.set_entries(ENTRIES)  # must not raise
