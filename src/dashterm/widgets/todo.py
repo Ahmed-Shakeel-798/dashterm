@@ -42,6 +42,9 @@ class TodoSidebar(Vertical):
         self.store = self.app.todos
         if self.store.warning:
             self.app.notify(self.store.warning, title="To-do", severity="warning", timeout=10)
+        self.hide_done = self.app.config.todo_hide_done
+        if self.hide_done:
+            self.store.archive_done()  # finished earlier today, before this start
         self.refresh_list()
         self.set_interval(60, self.roll_over)  # clear yesterday's tasks after midnight
 
@@ -60,7 +63,12 @@ class TodoSidebar(Vertical):
         for item in self.store.items:
             options.add_option(render_item(item.text, item.done))
         total = len(self.store.items)
-        self.border_title = f"To-do ({self.store.done_count}/{total})" if total else "To-do"
+        if not total:
+            self.border_title = "To-do"
+        elif self.hide_done:
+            self.border_title = f"To-do ({total})"
+        else:
+            self.border_title = f"To-do ({self.store.done_count}/{total})"
         if total:
             options.highlighted = min(highlight if highlight is not None else 0, total - 1)
 
@@ -80,8 +88,15 @@ class TodoSidebar(Vertical):
         index = self.options.highlighted
         if index is None:
             return
+        item = self.store.items[index]
         self.store.toggle(index)
-        self.report_errors()
+        if self.hide_done and item.done:
+            text = item.text
+            self.store.archive_done()
+            self.report_errors()
+            self.app.notify(f"Done: {text}  (see F2 for history)", timeout=3)
+        else:
+            self.report_errors()
         self.refresh_list(highlight=index)
 
     def delete_highlighted(self) -> None:

@@ -53,11 +53,14 @@ config file, so it survives restarts.
 | `Enter` | Add the typed item |
 | `Down` | Move from the input into the list |
 | `Up` / `Down` | Move through items |
-| `Space` or `Enter` | Mark done / not done |
+| `Space` or `Enter` | Mark done (the task then leaves the list; see `F2`) |
 | `d`, `Delete` or `Backspace` | Delete the item |
 | `Esc` | Back to the input |
 | `Ctrl+L` | Jump back to the launcher |
 | `Ctrl+B` | Hide or show the sidebar (the panels use the space) |
 | `F2` | Open the history, day by day (`Esc` closes it) |
+
+Finished tasks leave the sidebar immediately and are kept in the history (`F2`). To
+keep them in the list until the next day instead, set `hide_done = false` under `[todo]`.
 
 To start with the sidebar hidden, set `start_hidden = true` under `[todo]` in the config file.

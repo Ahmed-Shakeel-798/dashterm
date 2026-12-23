@@ -214,6 +214,15 @@ class TodoStore:
             self._persist()
         return removed
 
+    def archive_done(self) -> int:
+        """Drop every completed task from the list right now (history keeps them)."""
+        keep = [i for i in self.items if not i.done]
+        removed = len(self.items) - len(keep)
+        if removed:
+            self.items = keep
+            self._persist()
+        return removed
+
     @property
     def done_count(self) -> int:
         return sum(1 for i in self.items if i.done)

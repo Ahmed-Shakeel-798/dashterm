@@ -165,3 +165,15 @@ def test_unreadable_completion_time_is_not_archived(tmp_path):
     store.toggle(0)
     store.items[0].completed_at = "garbage"
     assert store.archive_old() == 0 and len(store.items) == 1
+
+
+def test_archive_done_removes_all_finished_tasks(tmp_path):
+    store = TodoStore(tmp_path / "todos.json")
+    for t in ("a", "b", "c"):
+        store.add(t)
+    store.toggle(0)
+    store.toggle(2)
+    assert store.archive_done() == 2
+    assert [i.text for i in store.items] == ["b"]
+    assert store.archive_done() == 0
+    assert [i.text for i in TodoStore(tmp_path / "todos.json").items] == ["b"]

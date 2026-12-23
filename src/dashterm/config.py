@@ -20,6 +20,7 @@ class Config:
     system_refresh_seconds: float = 2.0
     public_ip_refresh_seconds: float = 300.0
     todo_start_hidden: bool = False
+    todo_hide_done: bool = True  # completed tasks leave the list at once (kept in history)
     data_dir: Path | None = None  # where todos.json and history.jsonl live
     max_suggestions: int = 5
     aliases: dict[str, str] = field(default_factory=dict)
@@ -69,6 +70,12 @@ def parse_config(data: dict) -> Config:
             cfg.todo_start_hidden = todo["start_hidden"]
         else:
             w.append("todo.start_hidden must be true or false; using false")
+
+    if "hide_done" in todo:
+        if isinstance(todo["hide_done"], bool):
+            cfg.todo_hide_done = todo["hide_done"]
+        else:
+            w.append("todo.hide_done must be true or false; using true")
 
     cfg.system_refresh_seconds = _number(
         data.get("system", {}), "refresh_seconds", cfg.system_refresh_seconds, float, 0.5, "system", w

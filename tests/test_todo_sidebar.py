@@ -1,15 +1,16 @@
 from textual.widgets import Input, OptionList
 
 from dashterm.app import DashtermApp
+from dashterm.config import Config
 from dashterm.todos import TodoStore
 from dashterm.widgets.todo import TodoSidebar
 
 
-def make_app(tmp_path, items=()):
+def make_app(tmp_path, items=(), hide_done=False):
     store = TodoStore(tmp_path / "todos.json")
     for text in items:
         store.add(text)
-    return DashtermApp(todos=store), store
+    return DashtermApp(config=Config(todo_hide_done=hide_done), todos=store), store
 
 
 async def type_text(pilot, text):
@@ -201,3 +202,51 @@ async def test_keys_do_nothing_to_the_list_while_typing(tmp_path):
         await pilot.pause(0.1)
         assert [i.text for i in store.items] == ["one"]
         assert app.query_one("#todo-input", Input).value == ""  # d typed, then erased
+
+
+async def test_done_task_disappears_at_once_but_is_kept_in_history(tmp_path):
+    from dashterm.history import HistoryLog, read_events
+
+    log = HistoryLog(tmp_path / "history.jsonl")
+    store = TodoStore(tmp_path / "todos.json", history=log)
+    store.add("one")
+    store.add("two")
+    app = DashtermApp(config=Config(todo_hide_done=True), todos=store)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "down", "space")
+        await pilot.pause(0.1)
+        assert [i.text for i in store.items] == ["two"]
+        assert app.query_one("#todo-list", OptionList).option_count == 1
+        assert app.query_one(TodoSidebar).border_title == "To-do (1)"
+        assert any("Done: one" in n.message for n in app._notifications)
+    assert [e["event"] for e in read_events(log.path)] == ["created", "created", "completed"]
+    assert [i.text for i in TodoStore(tmp_path / "todos.json").items] == ["two"]
+
+
+async def test_enter_also_hides_done_and_highlight_stays_in_range(tmp_path):
+    app, store = make_app(tmp_path, ["one", "two"], hide_done=True)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "down", "down", "enter")  # finish the last one
+        await pilot.pause(0.1)
+        assert [i.text for i in store.items] == ["one"]
+        assert app.query_one("#todo-list", OptionList).highlighted == 0
+
+
+async def test_done_tasks_left_from_before_are_cleared_at_start(tmp_path):
+    store = TodoStore(tmp_path / "todos.json")
+    store.add("finished earlier")
+    store.add("open")
+    store.toggle(0)
+    app = DashtermApp(config=Config(todo_hide_done=True), todos=TodoStore(tmp_path / "todos.json"))
+    async with app.run_test() as pilot:
+        await pilot.pause(0.1)
+        assert app.query_one("#todo-list", OptionList).option_count == 1
+
+
+async def test_hide_done_can_be_turned_off(tmp_path):
+    app, store = make_app(tmp_path, ["one"], hide_done=False)
+    async with app.run_test() as pilot:
+        await pilot.press("ctrl+t", "down", "space")
+        await pilot.pause(0.1)
+        assert store.items[0].done is True
+        assert app.query_one(TodoSidebar).border_title == "To-do (1/1)"

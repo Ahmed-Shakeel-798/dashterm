@@ -85,3 +85,10 @@ def test_storage_data_dir(tmp_path, monkeypatch):
     for bad in (5, "  ", ["x"]):
         cfg = parse_config({"storage": {"data_dir": bad}})
         assert cfg.data_dir is None and len(cfg.warnings) == 1
+
+
+def test_todo_hide_done(tmp_path):
+    assert Config().todo_hide_done is True  # default: finished tasks leave at once
+    assert load_config(write(tmp_path, "[todo]\nhide_done = false\n")).todo_hide_done is False
+    bad = parse_config({"todo": {"hide_done": "no"}})
+    assert bad.todo_hide_done is True and len(bad.warnings) == 1

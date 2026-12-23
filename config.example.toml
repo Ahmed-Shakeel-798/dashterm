@@ -17,6 +17,8 @@ public_ip_refresh_seconds = 300   # minimum 10
 
 [todo]
 start_hidden = false         # true to start without the sidebar (Ctrl+B shows it)
+hide_done = true             # finished tasks leave the list at once (F2 shows them);
+                             # false keeps them, struck through, until tomorrow
 
 [launcher]
 max_suggestions = 5
