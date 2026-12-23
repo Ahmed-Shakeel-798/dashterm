@@ -117,7 +117,7 @@ def test_old_format_file_is_upgraded_and_flagged(tmp_path):
     saved = json.loads(path.read_text())
     assert saved["version"] == 2 and saved["items"][0]["id"] == old.id
     # A second load keeps the same ids (the upgrade happens only once).
-    assert [i.id for i in TodoStore(path).items] == [old.id, fin.id]
+    assert [i.id for i in TodoStore(path, clock=lambda: moment).items] == [old.id, fin.id]
 
 
 def test_tasks_completed_on_earlier_days_are_archived(tmp_path):
