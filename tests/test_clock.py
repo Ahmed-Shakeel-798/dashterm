@@ -15,7 +15,7 @@ async def test_clock_panel_renders_time():
     async with app.run_test():
         clock = app.query_one(ClockPanel)
         assert clock.border_title == "Clock"
-        assert ":" in str(clock.render())
+        assert ":" in str(clock.query_one("#clock-text").render())
 
 
 def test_format_clock_12_hour():

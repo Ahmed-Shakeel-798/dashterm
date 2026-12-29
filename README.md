@@ -48,6 +48,21 @@ day leave the sidebar but stay in the history.
 To keep these files somewhere else (for example a OneDrive folder for backup), set
 `data_dir` under `[storage]` in the config file.
 
+## Alarms
+
+The Clock panel holds your alarms. Press `Ctrl+R` to jump to its input and type:
+
+| You type | Result |
+|---|---|
+| `7:30 wake up` | rings at the next 7:30 (today if it is still ahead, otherwise tomorrow) |
+| `7pm gym` / `7:30pm` | 12-hour times work too |
+| `7:30 daily gym` | rings every day |
+| `in 20m tea` / `in 1h30m` | a timer from now |
+
+Press `Down` to move into the list. `Space` switches an alarm off or on, `d` (or
+`Delete`) removes it, `Esc` goes back to the input. Alarms are saved in `alarms.json`
+next to your to-do list.
+
 ## Volume
 
 On the Sound panel: `F3` turns the volume down, `F4` up, `F5` mutes or unmutes (you can

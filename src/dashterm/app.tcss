@@ -88,12 +88,35 @@ HistoryScreen {
 
 /* Only show the highlighted row when the list has focus, so it is clear
    whether keys like d and Space will act on it. */
-#todo-list > .option-list--option-highlighted {
+#todo-list > .option-list--option-highlighted,
+#alarm-list > .option-list--option-highlighted {
     background: transparent;
     color: $foreground;
 }
 
-#todo-list:focus > .option-list--option-highlighted {
+#todo-list:focus > .option-list--option-highlighted,
+#alarm-list:focus > .option-list--option-highlighted {
     background: $primary 50%;
     color: $text;
+}
+
+/* Alarms live inside the Clock panel, under the time. */
+#clock-text {
+    height: auto;
+}
+
+#alarm-list {
+    height: 1fr;
+    min-height: 1;
+    border: none;
+    background: transparent;
+    padding: 0;
+}
+
+#alarm-input,
+#alarm-input:focus {
+    height: 1;
+    border: none;
+    padding: 0 1;
+    background: $panel;
 }

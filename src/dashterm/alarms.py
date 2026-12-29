@@ -87,6 +87,12 @@ def next_occurrence(due: datetime, now: datetime) -> datetime:
     return due
 
 
+def open_alarm_store(data_dir: Path | None = None) -> "AlarmStore":
+    from dashterm.todos import default_data_dir
+
+    return AlarmStore((data_dir or default_data_dir()) / "alarms.json")
+
+
 class AlarmStore:
     """The alarm list, saved after every change."""
 

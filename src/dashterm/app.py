@@ -3,6 +3,7 @@ from textual.binding import Binding
 from textual.containers import Grid, Horizontal
 from textual.widgets import Footer, Header
 
+from dashterm.alarms import AlarmStore, open_alarm_store
 from dashterm.config import Config, load_config
 from dashterm.themes import DEFAULT_THEME, THEMES
 from dashterm.todos import TodoStore, open_store
@@ -25,6 +26,7 @@ class DashtermApp(App):
         ("ctrl+q", "quit", "Quit"),
         ("ctrl+t", "focus_todo", "To-do"),
         ("ctrl+l", "focus_launcher", "Launcher"),
+        ("ctrl+r", "focus_alarm", "Alarm"),
         ("ctrl+b", "toggle_sidebar", "Hide/show to-do"),
         ("f2", "show_history", "History"),
         Binding("f3,ctrl+down", "volume_down", "Vol -", show=False),
@@ -32,10 +34,17 @@ class DashtermApp(App):
         Binding("f5", "toggle_mute", "Mute", show=False),
     ]
 
-    def __init__(self, config: Config | None = None, todos: TodoStore | None = None, **kwargs) -> None:
+    def __init__(
+        self,
+        config: Config | None = None,
+        todos: TodoStore | None = None,
+        alarms: AlarmStore | None = None,
+        **kwargs,
+    ) -> None:
         super().__init__(**kwargs)
         self.config = config if config is not None else load_config()
         self.todos = todos if todos is not None else open_store(self.config.data_dir)
+        self.alarms = alarms if alarms is not None else open_alarm_store(self.config.data_dir)
 
     def action_focus_todo(self) -> None:
         sidebar = self.query_one(TodoSidebar)
@@ -60,6 +69,9 @@ class DashtermApp(App):
         sidebar.display = not sidebar.display
         if not sidebar.display and sidebar.has_focus_within:
             self.query_one("#launcher-input").focus()
+
+    def action_focus_alarm(self) -> None:
+        self.query_one("#alarm-input").focus()
 
     def action_focus_launcher(self) -> None:
         self.query_one("#launcher-input").focus()
