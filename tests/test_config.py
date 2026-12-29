@@ -100,3 +100,11 @@ def test_theme_setting():
     for bad in (5, "  ", ["x"]):
         cfg = parse_config({"theme": bad})
         assert cfg.theme is None and len(cfg.warnings) == 1
+
+
+def test_volume_step():
+    assert Config().volume_step == 5
+    assert parse_config({"sound": {"volume_step": 10}}).volume_step == 10
+    for bad in (0, 99, "big", True):
+        cfg = parse_config({"sound": {"volume_step": bad}})
+        assert cfg.volume_step == 5 and len(cfg.warnings) == 1

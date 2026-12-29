@@ -48,6 +48,13 @@ day leave the sidebar but stay in the history.
 To keep these files somewhere else (for example a OneDrive folder for backup), set
 `data_dir` under `[storage]` in the config file.
 
+## Volume
+
+On the Sound panel: `F3` turns the volume down, `F4` up, `F5` mutes or unmutes (you can
+also click the three buttons). `Ctrl+Down` / `Ctrl+Up` do the same as `F3` / `F4` in
+terminals that pass them through. Each press changes the volume by 5% (set `volume_step`
+under `[sound]` to change it). Turning it up while muted unmutes.
+
 ## To-do list
 
 The sidebar on the right keeps a to-do list, saved to `todos.json` next to the

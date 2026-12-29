@@ -23,6 +23,7 @@ class Config:
     todo_start_hidden: bool = False
     todo_hide_done: bool = True  # completed tasks leave the list at once (kept in history)
     data_dir: Path | None = None  # where todos.json and history.jsonl live
+    volume_step: int = 5  # percent per key press
     max_suggestions: int = 5
     aliases: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
@@ -91,6 +92,13 @@ def parse_config(data: dict) -> Config:
         data.get("network", {}), "public_ip_refresh_seconds", cfg.public_ip_refresh_seconds,
         float, 10, "network", w,
     )
+
+    cfg.volume_step = _number(
+        data.get("sound", {}), "volume_step", cfg.volume_step, int, 1, "sound", w
+    )
+    if cfg.volume_step > 50:
+        w.append("sound.volume_step must be 50 or less; using 5")
+        cfg.volume_step = 5
 
     launcher = data.get("launcher", {})
     cfg.max_suggestions = _number(

@@ -1,4 +1,5 @@
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.containers import Grid, Horizontal
 from textual.widgets import Footer, Header
 
@@ -26,6 +27,9 @@ class DashtermApp(App):
         ("ctrl+l", "focus_launcher", "Launcher"),
         ("ctrl+b", "toggle_sidebar", "Hide/show to-do"),
         ("f2", "show_history", "History"),
+        Binding("f3,ctrl+down", "volume_down", "Vol -", show=False),
+        Binding("f4,ctrl+up", "volume_up", "Vol +", show=False),
+        Binding("f5", "toggle_mute", "Mute", show=False),
     ]
 
     def __init__(self, config: Config | None = None, todos: TodoStore | None = None, **kwargs) -> None:
@@ -37,6 +41,15 @@ class DashtermApp(App):
         sidebar = self.query_one(TodoSidebar)
         sidebar.display = True
         self.query_one("#todo-input").focus()
+
+    def action_volume_up(self) -> None:
+        self.query_one(SoundPanel).change_volume(self.config.volume_step / 100)
+
+    def action_volume_down(self) -> None:
+        self.query_one(SoundPanel).change_volume(-self.config.volume_step / 100)
+
+    def action_toggle_mute(self) -> None:
+        self.query_one(SoundPanel).toggle_mute()
 
     def action_show_history(self) -> None:
         history = self.todos.history
