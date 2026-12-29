@@ -120,3 +120,39 @@ HistoryScreen {
     padding: 0 1;
     background: $panel;
 }
+
+AlarmScreen {
+    align: center middle;
+}
+
+#alarm-box {
+    width: 60%;
+    min-width: 36;
+    height: auto;
+    padding: 2 4;
+    border: heavy $primary;
+    border-title-color: $primary;
+    border-title-style: bold;
+    background: $surface;
+    content-align: center middle;
+}
+
+#alarm-box.flash {
+    background: $primary 35%;
+    border: heavy $warning;
+}
+
+#alarm-body {
+    width: 100%;
+    height: auto;
+    text-align: center;
+    text-style: bold;
+    color: $warning;
+}
+
+#alarm-help {
+    width: 100%;
+    margin-top: 2;
+    text-align: center;
+    color: $secondary;
+}

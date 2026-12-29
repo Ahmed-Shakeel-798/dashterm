@@ -59,6 +59,11 @@ The Clock panel holds your alarms. Press `Ctrl+R` to jump to its input and type:
 | `7:30 daily gym` | rings every day |
 | `in 20m tea` / `in 1h30m` | a timer from now |
 
+When an alarm is due, a flashing alarm screen takes over the dashboard and beeps (on
+Windows). Press `Enter` to dismiss it or `S` to snooze (5 minutes, or `snooze_minutes`
+under `[alarm]`). Alarms only ring while dashterm is open: one that came due while it was
+closed is reported as missed when you next start it.
+
 Press `Down` to move into the list. `Space` switches an alarm off or on, `d` (or
 `Delete`) removes it, `Esc` goes back to the input. Alarms are saved in `alarms.json`
 next to your to-do list.

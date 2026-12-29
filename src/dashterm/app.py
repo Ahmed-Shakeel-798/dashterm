@@ -3,10 +3,12 @@ from textual.binding import Binding
 from textual.containers import Grid, Horizontal
 from textual.widgets import Footer, Header
 
-from dashterm.alarms import AlarmStore, open_alarm_store
+from dashterm.alarms import Alarm, AlarmStore, open_alarm_store
 from dashterm.config import Config, load_config
+from dashterm.ring import Ringer
 from dashterm.themes import DEFAULT_THEME, THEMES
 from dashterm.todos import TodoStore, open_store
+from dashterm.widgets.alarm_screen import AlarmScreen
 from dashterm.widgets.clock import ClockPanel
 from dashterm.widgets.history_screen import HistoryScreen
 from dashterm.widgets.launcher import LauncherBar
@@ -39,12 +41,15 @@ class DashtermApp(App):
         config: Config | None = None,
         todos: TodoStore | None = None,
         alarms: AlarmStore | None = None,
+        ringer: Ringer | None = None,
         **kwargs,
     ) -> None:
         super().__init__(**kwargs)
         self.config = config if config is not None else load_config()
         self.todos = todos if todos is not None else open_store(self.config.data_dir)
         self.alarms = alarms if alarms is not None else open_alarm_store(self.config.data_dir)
+        self.ringer = ringer if ringer is not None else Ringer()
+        self._ringing: AlarmScreen | None = None
 
     def action_focus_todo(self) -> None:
         sidebar = self.query_one(TodoSidebar)
@@ -70,6 +75,48 @@ class DashtermApp(App):
         if not sidebar.display and sidebar.has_focus_within:
             self.query_one("#launcher-input").focus()
 
+    def check_alarms(self) -> None:
+        """Ring alarms that are due and report ones missed while dashterm was closed."""
+        ring, missed = self.alarms.collect_due()
+        if not ring and not missed:
+            return
+        use_24h = self.config.use_24h
+        for alarm in missed:
+            when = f"{alarm.due:%H:%M}" if use_24h else f"{alarm.due:%I:%M %p}".lstrip("0")
+            self.notify(
+                f"Missed alarm: {when} {alarm.label}",
+                title="Alarm",
+                severity="warning",
+                timeout=20,
+            )
+        if ring:
+            self.ring_alarms(ring)
+        try:
+            self.query_one(ClockPanel).refresh_alarms()
+        except Exception:
+            pass  # still starting up or shutting down
+
+    def ring_alarms(self, alarms: list[Alarm]) -> None:
+        if self._ringing is not None:  # already showing one: add to it
+            self._ringing.add(alarms)
+            return
+        screen = AlarmScreen(alarms, self.config.snooze_minutes, self.config.use_24h)
+        self._ringing = screen
+        self.ringer.start()
+        self.push_screen(screen, lambda result: self.alarm_answered(screen, result))
+
+    def alarm_answered(self, screen: AlarmScreen, result: str | None) -> None:
+        self.ringer.stop()
+        self._ringing = None
+        if result == "snooze":
+            for alarm in screen.alarms:
+                self.alarms.snooze(alarm, self.config.snooze_minutes)
+            self.notify(f"Snoozed for {self.config.snooze_minutes} min", title="Alarm", timeout=4)
+        try:
+            self.query_one(ClockPanel).refresh_alarms()
+        except Exception:
+            pass
+
     def action_focus_alarm(self) -> None:
         self.query_one("#alarm-input").focus()
 
@@ -89,6 +136,8 @@ class DashtermApp(App):
             )
             wanted = DEFAULT_THEME
         self.theme = wanted  # others stay available from Ctrl+P
+        self.check_alarms()  # also reports anything missed while closed
+        self.set_interval(1, self.check_alarms)
         if self.config.todo_start_hidden:
             self.query_one(TodoSidebar).display = False
         for warning in self.config.warnings:

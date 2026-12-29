@@ -24,6 +24,7 @@ class Config:
     todo_hide_done: bool = True  # completed tasks leave the list at once (kept in history)
     data_dir: Path | None = None  # where todos.json and history.jsonl live
     volume_step: int = 5  # percent per key press
+    snooze_minutes: int = 5
     max_suggestions: int = 5
     aliases: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
@@ -99,6 +100,13 @@ def parse_config(data: dict) -> Config:
     if cfg.volume_step > 50:
         w.append("sound.volume_step must be 50 or less; using 5")
         cfg.volume_step = 5
+
+    cfg.snooze_minutes = _number(
+        data.get("alarm", {}), "snooze_minutes", cfg.snooze_minutes, int, 1, "alarm", w
+    )
+    if cfg.snooze_minutes > 120:
+        w.append("alarm.snooze_minutes must be 120 or less; using 5")
+        cfg.snooze_minutes = 5
 
     launcher = data.get("launcher", {})
     cfg.max_suggestions = _number(

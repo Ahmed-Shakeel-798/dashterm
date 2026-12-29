@@ -108,3 +108,11 @@ def test_volume_step():
     for bad in (0, 99, "big", True):
         cfg = parse_config({"sound": {"volume_step": bad}})
         assert cfg.volume_step == 5 and len(cfg.warnings) == 1
+
+
+def test_snooze_minutes():
+    assert Config().snooze_minutes == 5
+    assert parse_config({"alarm": {"snooze_minutes": 10}}).snooze_minutes == 10
+    for bad in (0, 500, "long", True):
+        cfg = parse_config({"alarm": {"snooze_minutes": bad}})
+        assert cfg.snooze_minutes == 5 and len(cfg.warnings) == 1

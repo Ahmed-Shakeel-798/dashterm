@@ -14,6 +14,9 @@ refresh_seconds = 2          # CPU / RAM / disk update rate (minimum 0.5)
 [sound]
 volume_step = 5              # percent per key press (F3 / F4), 1-50
 
+[alarm]
+snooze_minutes = 5           # how long S snoozes a ringing alarm (1-120)
+
 [network]
 public_ip_refresh_seconds = 300   # minimum 10
 
