@@ -15,4 +15,4 @@ async def test_panels_are_bordered_and_sized():
         for panel_id in ("clock", "system", "network", "sound"):
             panel = app.query_one(f"#{panel_id}")
             assert panel.region.height >= 5
-            assert panel.styles.border_top[0] == "round"
+            assert panel.styles.border_top[0] == "double"

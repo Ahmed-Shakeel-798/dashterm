@@ -17,7 +17,7 @@ from dashterm.widgets.todo import TodoSidebar
 class DashtermApp(App):
     """The dashterm dashboard."""
 
-    TITLE = "dashterm"
+    TITLE = "◢◤  D A S H T E R M  ◥◣"
     CSS_PATH = "app.tcss"
     AUTO_FOCUS = "#launcher-input"
     BINDINGS = [
