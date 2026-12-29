@@ -1,6 +1,10 @@
 # Copy to %APPDATA%\dashterm\config.toml (Windows)
 # or ~/.config/dashterm/config.toml (elsewhere). Every setting is optional.
 
+# Colour theme. "synthwave" is the default. Others: "textual-dark", "dracula", "nord",
+# "gruvbox", "tokyo-night", "monokai", "catppuccin-mocha", ... (Ctrl+P, then "theme").
+# theme = "synthwave"
+
 [clock]
 use_24h = true               # false for 12-hour time with AM/PM
 

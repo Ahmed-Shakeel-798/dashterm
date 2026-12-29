@@ -25,3 +25,21 @@ def test_every_theme_has_a_distinct_name_and_full_palette():
     for t in THEMES:
         for field in ("primary", "secondary", "accent", "background", "surface", "panel", "foreground"):
             assert getattr(t, field), f"{t.name} is missing {field}"
+
+
+async def test_theme_can_be_chosen_in_config():
+    from dashterm.config import Config
+
+    app = DashtermApp(config=Config(theme="dracula"))
+    async with app.run_test():
+        assert app.theme == "dracula"
+
+
+async def test_unknown_theme_warns_and_falls_back():
+    from dashterm.config import Config
+
+    app = DashtermApp(config=Config(theme="no-such-theme"))
+    async with app.run_test() as pilot:
+        await pilot.pause(0.1)
+        assert app.theme == "synthwave"
+        assert any("no-such-theme" in n.message for n in app._notifications)

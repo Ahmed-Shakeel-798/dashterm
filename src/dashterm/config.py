@@ -16,6 +16,7 @@ from pathlib import Path
 
 @dataclass
 class Config:
+    theme: str | None = None  # None means the built-in default
     use_24h: bool = True
     system_refresh_seconds: float = 2.0
     public_ip_refresh_seconds: float = 300.0
@@ -48,6 +49,12 @@ def _number(section: dict, key: str, default, kind, minimum, where: str, warning
 def parse_config(data: dict) -> Config:
     cfg = Config()
     w = cfg.warnings
+
+    if "theme" in data:
+        if isinstance(data["theme"], str) and data["theme"].strip():
+            cfg.theme = data["theme"].strip()
+        else:
+            w.append("theme must be a theme name such as \"synthwave\"; using the default")
 
     clock = data.get("clock", {})
     if "use_24h" in clock:

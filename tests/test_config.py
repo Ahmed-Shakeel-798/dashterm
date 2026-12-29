@@ -92,3 +92,11 @@ def test_todo_hide_done(tmp_path):
     assert load_config(write(tmp_path, "[todo]\nhide_done = false\n")).todo_hide_done is False
     bad = parse_config({"todo": {"hide_done": "no"}})
     assert bad.todo_hide_done is True and len(bad.warnings) == 1
+
+
+def test_theme_setting():
+    assert Config().theme is None
+    assert parse_config({"theme": " dracula "}).theme == "dracula"
+    for bad in (5, "  ", ["x"]):
+        cfg = parse_config({"theme": bad})
+        assert cfg.theme is None and len(cfg.warnings) == 1

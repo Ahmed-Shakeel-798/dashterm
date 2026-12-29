@@ -54,7 +54,16 @@ class DashtermApp(App):
     def on_mount(self) -> None:
         for theme in THEMES:
             self.register_theme(theme)
-        self.theme = DEFAULT_THEME  # other themes stay available from Ctrl+P
+        wanted = self.config.theme or DEFAULT_THEME
+        if wanted not in self.available_themes:
+            self.notify(
+                f"Unknown theme '{wanted}'. Press Ctrl+P and search 'theme' to see the list.",
+                title="Config",
+                severity="warning",
+                timeout=10,
+            )
+            wanted = DEFAULT_THEME
+        self.theme = wanted  # others stay available from Ctrl+P
         if self.config.todo_start_hidden:
             self.query_one(TodoSidebar).display = False
         for warning in self.config.warnings:

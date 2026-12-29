@@ -31,6 +31,12 @@ from Windows Terminal. To use it everywhere, put the file in a folder on your
 Pushing to `main` also builds the exe on GitHub (Actions tab, artifact
 `dashterm-windows`). Pushing a tag like `v0.1.0` attaches it to a release.
 
+## Theme
+
+dashterm starts in a synthwave theme (neon pink and cyan on deep indigo). Press
+`Ctrl+P` and search "theme" to try others, then set `theme = "name"` at the top of the
+config file to make your choice stick.
+
 ## Data and history
 
 Your to-do list (`todos.json`) and a complete history (`history.jsonl`) are kept in
