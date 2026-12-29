@@ -3,6 +3,7 @@ from textual.containers import Grid, Horizontal
 from textual.widgets import Footer, Header
 
 from dashterm.config import Config, load_config
+from dashterm.themes import DEFAULT_THEME, THEMES
 from dashterm.todos import TodoStore, open_store
 from dashterm.widgets.clock import ClockPanel
 from dashterm.widgets.history_screen import HistoryScreen
@@ -51,6 +52,9 @@ class DashtermApp(App):
         self.query_one("#launcher-input").focus()
 
     def on_mount(self) -> None:
+        for theme in THEMES:
+            self.register_theme(theme)
+        self.theme = DEFAULT_THEME  # other themes stay available from Ctrl+P
         if self.config.todo_start_hidden:
             self.query_one(TodoSidebar).display = False
         for warning in self.config.warnings:
