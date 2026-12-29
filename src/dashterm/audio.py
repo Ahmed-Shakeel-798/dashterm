@@ -54,3 +54,22 @@ class AudioReader:
             )
         except Exception as exc:  # device unplugged or changed
             raise AudioUnavailable(str(exc)) from exc
+
+    def set_volume(self, level: float) -> None:
+        """Set the master volume (0.0-1.0)."""
+        level = max(0.0, min(1.0, level))
+        try:
+            self._volume.SetMasterVolumeLevelScalar(level, None)
+        except Exception as exc:
+            raise AudioUnavailable(str(exc)) from exc
+
+    def set_mute(self, muted: bool) -> None:
+        try:
+            self._volume.SetMute(1 if muted else 0, None)
+        except Exception as exc:
+            raise AudioUnavailable(str(exc)) from exc
+
+
+def stepped_volume(current: float, delta: float) -> float:
+    """current + delta, kept in 0..1 and rounded so repeated steps stay tidy."""
+    return round(max(0.0, min(1.0, current + delta)), 2)
