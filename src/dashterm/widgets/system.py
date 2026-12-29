@@ -4,6 +4,8 @@ from dataclasses import dataclass
 import psutil
 from textual.widgets import Static
 
+from dashterm.bars import BarColors, colors_from_theme, gradient_bar
+
 
 @dataclass(frozen=True)
 class SystemStats:
@@ -40,18 +42,23 @@ def gib(n: int) -> str:
     return f"{n / 1024**3:.1f}G"
 
 
+def draw_bar(percent: float, width: int, colors: BarColors | None = None) -> str:
+    """A gradient bar when theme colours are known, a plain one otherwise."""
+    return gradient_bar(percent, width, colors) if colors else bar(percent, width)
+
+
 def bar_width(panel_width: int, reserved: int) -> int:
     """Bar length that fits the panel next to its label and number."""
     return max(5, min(30, panel_width - reserved))
 
 
-def format_stats(s: SystemStats, width: int = 40) -> str:
+def format_stats(s: SystemStats, width: int = 40, colors: BarColors | None = None) -> str:
     w = bar_width(width, 13)  # "CPU  " + " 100.0%"
     return (
-        f"CPU  {bar(s.cpu_percent, w)} {s.cpu_percent:5.1f}%\n"
-        f"RAM  {bar(s.ram_percent, w)} {s.ram_percent:5.1f}%\n"
+        f"CPU  {draw_bar(s.cpu_percent, w, colors)} {s.cpu_percent:5.1f}%\n"
+        f"RAM  {draw_bar(s.ram_percent, w, colors)} {s.ram_percent:5.1f}%\n"
         f"     [dim]{gib(s.ram_used)}/{gib(s.ram_total)}[/dim]\n"
-        f"Disk {bar(s.disk_percent, w)} {s.disk_percent:5.1f}%\n"
+        f"Disk {draw_bar(s.disk_percent, w, colors)} {s.disk_percent:5.1f}%\n"
         f"     [dim]{gib(s.disk_used)}/{gib(s.disk_total)}[/dim]"
     )
 
@@ -70,7 +77,13 @@ class SystemPanel(Static):
         self.show_stats()
 
     def show_stats(self) -> None:
-        self.update(format_stats(self.stats, self.content_size.width or 40))
+        self.update(
+            format_stats(
+                self.stats,
+                self.content_size.width or 40,
+                colors_from_theme(self.app.current_theme),
+            )
+        )
 
     def on_resize(self) -> None:
         if getattr(self, "stats", None) is not None:
